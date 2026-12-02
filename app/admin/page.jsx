@@ -64,7 +64,9 @@ html, body { height:100%; overscroll-behavior:none; }
 .a-av img { width:44px; height:44px; border-radius:50%; object-fit:cover; }
 .a-av .on { position:absolute; right:0; bottom:0; width:11px; height:11px; border-radius:50%; background:#d4a537; border:2px solid #fff; }
 .a-uinfo { flex:1; min-width:0; }
-.a-uname { font-size:14px; font-weight:600; color:#111; display:flex; align-items:center; gap:6px; }
+.a-uname { font-size:14px; font-weight:600; color:#111; display:flex; align-items:center; gap:6px; min-width:0; }
+.a-uname > :first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.a-handle { color:#a07c1e; font-size:11px; font-weight:600; flex-shrink:0; }
 .a-uprev { font-size:12.5px; color:#667781; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .a-uright { display:flex; flex-direction:column; align-items:flex-end; gap:3px; }
 .a-utime { font-size:10.5px; color:#8696a0; }
@@ -749,7 +751,7 @@ function Console() {
             <button onClick={logout} title="Logout"><i className="fas fa-right-from-bracket" /></button>
           </div>
           <div className="a-search">
-            <input placeholder="Search mobile…" value={q} onChange={(e) => setQ(e.target.value)} />
+            <input placeholder="Search name / username…" value={q} onChange={(e) => setQ(e.target.value)} />
           </div>
           <div className="a-list">
             {filtered.length === 0 && <div className="a-empty">No customers yet — they'll appear here after logging in.</div>}
@@ -761,7 +763,8 @@ function Console() {
                 </div>
                 <div className="a-uinfo">
                   <div className="a-uname">
-                    {u.display_name || u.mobile}
+                    <span>{u.display_name || u.mobile}</span>
+                    {u.mobile?.startsWith("g_") ? <span className="a-handle">@{u.username}</span> : null}
                     {u.blocked ? <span className="a-blocked">BLOCKED</span> : null}
                   </div>
                   <div className="a-uprev">
@@ -794,7 +797,10 @@ function Console() {
                   <img className="wa-avatar" src={avatarFor(selUser?.username)} alt="" />
                 </div>
                 <div className="wa-info">
-                  <div className="wa-name">{selUser?.display_name || selUser?.mobile || "Customer"}</div>
+                  <div className="wa-name">
+                    {selUser?.display_name || selUser?.mobile || "Customer"}
+                    {selUser?.mobile?.startsWith("g_") ? <span style={{ color: "rgba(255,255,255,0.72)", fontWeight: 400 }}> · @{selUser.username}</span> : null}
+                  </div>
                   {typingMap[sel] ? (
                     <div className="wa-status typing">
                       typing
