@@ -72,6 +72,10 @@ html, body { height:100%; overscroll-behavior:none; }
 .a-utime { font-size:10.5px; color:#8696a0; }
 .a-badge { background:#d4a537; color:#fff; border-radius:999px; min-width:19px; height:19px; font-size:11px; font-weight:700;
   display:flex; align-items:center; justify-content:center; padding:0 5px; }
+.a-mark { display:none; border:0; background:none; color:#a07c1e; font-size:14px; cursor:pointer; padding:4px 6px; border-radius:50%; }
+.a-user:hover .a-mark { display:inline-flex; }
+.a-mark:hover { background:rgba(212,175,55,0.15); }
+@media (hover: none) { .a-mark { display:inline-flex; } }
 .a-blocked { color:#e74c3c; font-size:10px; font-weight:700; }
 .a-empty { padding:40px 20px; text-align:center; color:#999; font-size:13px; }
 
@@ -634,6 +638,12 @@ function Console() {
     if (r.data?.success) setUsers((us) => us.map((x) => (x.id === sel ? { ...x, blocked: !u.blocked } : x)));
   };
 
+  const markUnread = async (e, u) => {
+    e.stopPropagation();
+    const r = await api("/api/admin/unread", { method: "POST", body: { userId: u.id } });
+    if (r.data?.success) setUsers((us) => us.map((x) => (x.id === u.id ? { ...x, unread: Math.max(1, x.unread || 0) } : x)));
+  };
+
   const saveContact = async () => {
     if (!selUser || contactBusy) return;
     const name = contactName.trim();
@@ -772,6 +782,11 @@ function Console() {
                   </div>
                 </div>
                 <div className="a-uright">
+                  {!u.unread ? (
+                    <button className="a-mark" title="Mark as unread" onClick={(e) => markUnread(e, u)}>
+                      <i className="fas fa-envelope" />
+                    </button>
+                  ) : null}
                   <span className="a-utime">{u.last_message ? fmtAgo(u.last_message.created_at) : ""}</span>
                   {u.unread ? <span className="a-badge">{u.unread}</span> : null}
                 </div>
