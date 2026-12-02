@@ -7,6 +7,33 @@ export const dynamic = "force-dynamic";
 export async function POST(req) {
   let body = {};
   try { body = await req.json(); } catch {}
+  // name + game-username login — no mobile/OTP
+  if (body.username !== undefined) {
+    const uname = String(body.username || "").trim().toLowerCase().replace(/[^a-z0-9_.-]+/g, "").slice(0, 30);
+    const name = String(body.name || "").trim().slice(0, 60);
+    if (uname.length < 3)
+      return Response.json({ success: false, error: "Game user name daalo (min 3 chars)" }, { status: 400 });
+    const key = `g_${uname}`; // prefix so a username can never collide with a real mobile
+    let user = await findUserByMobile(key);
+    const isNew = !user;
+    if (!user) user = await createUser(key, body.device_id, "", { username: uname, display_name: name || uname });
+    const token = await newSession(user.id);
+    if (isNew) emitToAdmins(user, "user", { user });
+    const res = NextResponse.json({
+      success: true,
+      redirect: "/chat",
+      username: user.username,
+      user_id: user.id,
+      is_new: isNew,
+    });
+    res.cookies.set("sg_session", token, {
+      httpOnly: true,
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 365 * 2,
+    });
+    return res;
+  }
   const mobile = String(body.mobile || "").replace(/\D/g, "").replace(/^0+/, "").slice(0, 10);
   const cc = String(body.cc || "91").replace(/\D/g, "").slice(0, 4) || "91";
   if (mobile.length !== ccDigits(cc)) {

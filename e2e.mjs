@@ -1,4 +1,4 @@
-// E2E test for Sprinter Customer Care — run with dev server on :3000
+// E2E test for Cashout9 Customer Support — run with dev server on :3000
 const B = "http://localhost:3000";
 const results = [];
 const ok = (n, c, x = "") => { results.push([c, n, x]); console.log(`${c ? "PASS" : "FAIL"}  ${n}${x ? "  — " + x : ""}`); };

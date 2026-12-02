@@ -18,18 +18,18 @@ const NG_CSS = `
 .ng-points { list-style:none; margin:0 auto 18px; padding:0; text-align:left; width:max-content; max-width:100%; }
 .ng-points li { display:flex; align-items:center; gap:8px; font-size:14px; color:#3b4a54; padding:7px 0; border-bottom:1px solid #f0f2f5; }
 .ng-points li:last-child { border-bottom:0; }
-.ng-points li::before { content:""; width:18px; height:18px; border-radius:50%; background:#ff5a2e; flex-shrink:0;
+.ng-points li::before { content:""; width:18px; height:18px; border-radius:50%; background:#d4a537; flex-shrink:0;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path fill='white' d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/></svg>");
   background-size:12px; background-repeat:no-repeat; background-position:center; }
 .ng-steps { list-style:none; margin:0 0 16px; padding:0; text-align:left; display:flex; flex-direction:column; gap:10px; }
 .ng-steps li { display:flex; gap:10px; align-items:flex-start; font-size:14px; line-height:1.45; color:#3b4a54; }
-.ng-steps li::before { counter-increment:ng; content:counter(ng); width:22px; height:22px; border-radius:50%; background:#ff5a2e; color:#fff;
+.ng-steps li::before { counter-increment:ng; content:counter(ng); width:22px; height:22px; border-radius:50%; background:#d4a537; color:#fff;
   font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .ng-steps { counter-reset:ng; }
-.ng-btn { display:block; width:100%; border:0; background:#ff5a2e; color:#fff; font-weight:700; font-size:16px; border-radius:24px;
+.ng-btn { display:block; width:100%; border:0; background:#d4a537; color:#1f1505; font-weight:700; font-size:16px; border-radius:24px;
   padding:13px 16px; cursor:pointer; font-family:inherit; }
 .ng-btn:disabled { opacity:.7; cursor:default; }
-.ng-btn.ghost { background:#fff0eb; color:#c23a10; margin-top:8px; }
+.ng-btn.ghost { background:#f7ecd0; color:#8a6d1f; margin-top:8px; }
 .ng-fine { margin:10px 0 0; font-size:12px; color:#8696a0; line-height:1.4; word-break:break-word; }
 `;
 
@@ -40,7 +40,7 @@ function permState() {
   return "default";
 }
 
-export default function NotifyPrompt({ enabled, name = "Sprinter Support" }) {
+export default function NotifyPrompt({ enabled, name = "Cashout9 Support" }) {
   const [perm, setPerm] = useState("default");
   const [busy, setBusy] = useState(false);
   const [fine, setFine] = useState("");
@@ -95,9 +95,9 @@ export default function NotifyPrompt({ enabled, name = "Sprinter Support" }) {
       <div className="ng-back" role="dialog" aria-modal="true" aria-labelledby="ng-title">
         <div className="ng-card">
           <div className="ng-hero">
-            <img className="ng-mark" src="/app/icon-192.png?v=3" alt="" aria-hidden="true" />
+            <img className="ng-mark" src="/app/icon-192.png?v=4" alt="" aria-hidden="true" />
             <span className="ng-badge" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="16" height="16" fill="#ff5a2e">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="#d4a537">
                 <path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z" />
               </svg>
             </span>

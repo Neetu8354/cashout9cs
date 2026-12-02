@@ -1,4 +1,4 @@
--- Billy777 Customer Support — Supabase schema (serverless-ready)
+-- Cashout9 Customer Support — Supabase schema (serverless-ready)
 -- Run once in the Supabase SQL editor. Service-role key bypasses RLS, so
 -- simple deny-all policies are fine for a server-only backend.
 

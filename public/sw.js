@@ -38,7 +38,7 @@ button{background:#25d366;color:#fff;border:0;border-radius:22px;padding:12px 28
 self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(["/app/icon-192.png?v=3"]).catch(() => {});
+    await cache.addAll(["/app/icon-192.png?v=4"]).catch(() => {});
     await self.skipWaiting();
   })());
 });
@@ -55,10 +55,6 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  // file downloads must hit the network directly — a SW-served download loses its filename (saves as a GUID)
-  try {
-    if (/\.apk$/i.test(new URL(req.url).pathname)) return;
-  } catch {}
   if (req.mode === "navigate") {
     event.respondWith((async () => {
       try {
@@ -113,7 +109,7 @@ self.addEventListener("push", (event) => {
   try { data = event.data ? event.data.json() : {}; } catch { data = { body: event.data ? event.data.text() : "" }; }
   const title = data.title || "Support";
   const body = String(data.body || "New message").slice(0, 180);
-  const icon = data.icon || "/app/icon-192.png?v=3";
+  const icon = data.icon || "/app/icon-192.png?v=4";
   event.waitUntil(
     self.registration.showNotification(title, {
       body,

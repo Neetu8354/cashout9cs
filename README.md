@@ -1,6 +1,6 @@
-# Sprinter Customer Care
+# Cashout9 Customer Support
 
-A fully functional recreation of the Sprinter Customer Care app — a WhatsApp-style
+A fully functional recreation of the Cashout9 Customer Support app — a WhatsApp-style
 24x7 live support chat as an installable PWA, built with Next.js + React.
 
 ## Run it

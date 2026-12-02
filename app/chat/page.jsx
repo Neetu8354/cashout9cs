@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import InstallApp from "@/components/InstallApp";
 import NotifyPrompt from "@/components/NotifyPrompt";
 import VisitBeacon from "@/components/VisitBeacon";
 import { CALL_CSS, CallOverlay, useVoiceCall } from "@/components/CallUI";
@@ -19,18 +18,18 @@ const CSS = `
 
 * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif; -webkit-tap-highlight-color:transparent; }
 html, body { height:100%; overscroll-behavior:none; }
-.chat-root { height:100vh; height:100dvh; display:flex; flex-direction:column; background:#efeae2; overflow:hidden; }
+.chat-root { height:100vh; height:100dvh; display:flex; flex-direction:column; background:#ece7d8; overflow:hidden; }
 
-.wa-header { background:#c23a10; color:#fff; padding:8px 12px; display:flex; align-items:center; gap:10px; min-height:60px; box-shadow:0 2px 10px rgba(0,0,0,0.3); z-index:10; flex-shrink:0; }
+.wa-header { background:#0e3b2c; color:#fff; padding:8px 12px; display:flex; align-items:center; gap:10px; min-height:60px; box-shadow:0 2px 10px rgba(0,0,0,0.3); z-index:10; flex-shrink:0; }
 .wa-back { color:#fff; font-size:18px; text-decoration:none; width:36px; height:36px; display:flex; align-items:center; justify-content:center; border-radius:50%; flex-shrink:0; }
 .wa-back:hover { background:rgba(255,255,255,0.15); }
 .wa-avatar-wrap { position:relative; width:42px; height:42px; flex-shrink:0; }
-.wa-avatar { width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,0.35); background:#e94b1c; display:block; }
+.wa-avatar { width:42px; height:42px; border-radius:50%; object-fit:cover; border:2px solid rgba(255,255,255,0.35); background:#b8862f; display:block; }
 .wa-info { flex:1; min-width:0; line-height:1.2; }
 .wa-name { font-size:15px; font-weight:600; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .wa-status { font-size:11px; color:rgba(255,255,255,0.85); display:flex; align-items:center; gap:5px; margin-top:1px; min-height:14px; }
-.wa-status.typing { color:#ff5a2e; font-weight:600; font-style:italic; }
-.wa-dot { width:7px; height:7px; border-radius:50%; background:#ff5a2e; display:inline-block; animation:waBlink 1.5s ease-in-out infinite; }
+.wa-status.typing { color:#e8c766; font-weight:600; font-style:italic; }
+.wa-dot { width:7px; height:7px; border-radius:50%; background:#e8c766; display:inline-block; animation:waBlink 1.5s ease-in-out infinite; }
 @keyframes waBlink { 0%,100%{opacity:1} 50%{opacity:0.3} }
 .wa-typing-dots { display:inline-flex; gap:2px; margin-left:3px; }
 .wa-typing-dots span { width:4px; height:4px; background:currentColor; border-radius:50%; animation:waBounce 1.2s infinite; }
@@ -38,17 +37,17 @@ html, body { height:100%; overscroll-behavior:none; }
 .wa-typing-dots span:nth-child(3) { animation-delay:0.4s; }
 @keyframes waBounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-4px)} }
 .wa-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
-.wa-call-btn { background:#ff5a2e; color:#fff; border:none; border-radius:20px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px; }
-.wa-call-btn:hover { background:#e94b1c; }
+.wa-call-btn { background:#d4a537; color:#1f1505; border:none; border-radius:20px; padding:6px 12px; font-size:12px; font-weight:600; cursor:pointer; display:flex; align-items:center; gap:5px; }
+.wa-call-btn:hover { background:#b8862f; }
 
-.wa-main { flex:1 1 auto; overflow-y:auto; overflow-x:hidden; padding:10px 5% 12px; -webkit-overflow-scrolling:touch; background:#efeae2 url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%22120%22%20viewBox%3D%220%200%20120%20120%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%22.04%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2220%22%20r%3D%227%22%2F%3E%3Cpath%20d%3D%22M52%2012l6%2010h-12z%22%2F%3E%3Cpath%20d%3D%22M92%2016c4-6%2012-6%2014%200s-6%2010-14%2014c-8-4-16-8-14-14s10-6%2014%200%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2258%22%20width%3D%2216%22%20height%3D%2212%22%20rx%3D%223%22%2F%3E%3Cpath%20d%3D%22M50%2064c6-8%2014-8%2020%200%22%2F%3E%3Ccircle%20cx%3D%2296%22%20cy%3D%2262%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%2270%22%20r%3D%222%22%2F%3E%3Cpath%20d%3D%22M16%20100l8-6%208%206-8%206z%22%2F%3E%3Cpath%20d%3D%22M54%2096h16M62%2088v16%22%2F%3E%3Cpath%20d%3D%22M90%20104c0-8%2014-8%2014%200%22%2F%3E%3C%2Fsvg%3E"); }
+.wa-main { flex:1 1 auto; overflow-y:auto; overflow-x:hidden; padding:10px 5% 12px; -webkit-overflow-scrolling:touch; background:#ece7d8 url("data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22120%22%20height%3D%22120%22%20viewBox%3D%220%200%20120%20120%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-opacity%3D%22.04%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%2220%22%20r%3D%227%22%2F%3E%3Cpath%20d%3D%22M52%2012l6%2010h-12z%22%2F%3E%3Cpath%20d%3D%22M92%2016c4-6%2012-6%2014%200s-6%2010-14%2014c-8-4-16-8-14-14s10-6%2014%200%22%2F%3E%3Crect%20x%3D%2212%22%20y%3D%2258%22%20width%3D%2216%22%20height%3D%2212%22%20rx%3D%223%22%2F%3E%3Cpath%20d%3D%22M50%2064c6-8%2014-8%2020%200%22%2F%3E%3Ccircle%20cx%3D%2296%22%20cy%3D%2262%22%20r%3D%223%22%2F%3E%3Ccircle%20cx%3D%22104%22%20cy%3D%2270%22%20r%3D%222%22%2F%3E%3Cpath%20d%3D%22M16%20100l8-6%208%206-8%206z%22%2F%3E%3Cpath%20d%3D%22M54%2096h16M62%2088v16%22%2F%3E%3Cpath%20d%3D%22M90%20104c0-8%2014-8%2014%200%22%2F%3E%3C%2Fsvg%3E"); }
 .wa-main::-webkit-scrollbar { width:5px; }
 .wa-main::-webkit-scrollbar-thumb { background:rgba(0,0,0,0.15); border-radius:3px; }
 
 .wa-bubble.tail.mine { border-top-right-radius:0; }
 .wa-bubble.tail.theirs { border-top-left-radius:0; }
 .wa-bubble.tail::after { content:""; position:absolute; top:0; width:8px; height:13px; pointer-events:none; }
-.wa-bubble.tail.mine::after { right:-8px; background:#ffd9cd; clip-path:polygon(0 0,100% 0,0 100%); }
+.wa-bubble.tail.mine::after { right:-8px; background:#f5e6b8; clip-path:polygon(0 0,100% 0,0 100%); }
 .wa-bubble.tail.theirs::after { left:-8px; background:#fff; clip-path:polygon(0 0,100% 0,100% 100%); }
 .wa-bubble.inline-meta .wa-meta { position:absolute; right:7px; bottom:4px; margin:0; }
 .wa-meta-gap { display:inline-block; width:62px; height:1px; vertical-align:middle; }
@@ -66,7 +65,7 @@ html, body { height:100%; overscroll-behavior:none; }
 .wa-msg-row.system { justify-content:center; }
 
 .wa-bubble { padding:6px 7px 8px 9px; border-radius:7.5px; box-shadow:0 1px .5px rgba(11,20,26,.13); position:relative; word-break:break-word; min-width:0; max-width:78%; cursor:default; user-select:none; }
-.wa-bubble.mine { background:#ffd9cd; }
+.wa-bubble.mine { background:#f5e6b8; }
 .wa-bubble.theirs { background:#fff; }
 .wa-bubble.system { background:#e8f0fe; border-radius:16px; color:#555; font-size:12px; padding:8px 16px; text-align:center; max-width:90%; }
 
@@ -83,21 +82,21 @@ html, body { height:100%; overscroll-behavior:none; }
 .wa-empty { text-align:center; color:#888; margin-top:60px; }
 .wa-empty i { font-size:50px; opacity:0.25; display:block; margin-bottom:12px; }
 
-.wa-reply-quote { background:rgba(0,0,0,0.07); border-left:3px solid #ff5a2e; border-radius:4px; padding:4px 8px; margin-bottom:5px; font-size:12px; max-width:100%; }
+.wa-reply-quote { background:rgba(0,0,0,0.07); border-left:3px solid #d4af37; border-radius:4px; padding:4px 8px; margin-bottom:5px; font-size:12px; max-width:100%; }
 .wa-bubble.mine .wa-reply-quote { background:rgba(0,0,0,0.08); }
-.wa-reply-quote .wa-reply-name { font-weight:600; color:#c23a10; font-size:11px; margin-bottom:1px; }
+.wa-reply-quote .wa-reply-name { font-weight:600; color:#8a6d1f; font-size:11px; margin-bottom:1px; }
 .wa-reply-quote .wa-reply-text { color:#555; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:220px; }
 
 .voice-player { display:flex; align-items:center; gap:8px; background:rgba(0,0,0,0.05); border-radius:20px; padding:4px 10px 4px 6px; margin-top:2px; min-width:170px; max-width:100%; }
-.voice-player .vp-btn { background:#c23a10; color:#fff; border:none; width:28px; height:28px; border-radius:50%; font-size:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.voice-player .vp-btn { background:#a07c1e; color:#fff; border:none; width:28px; height:28px; border-radius:50%; font-size:11px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .voice-player .vp-bar { flex:1; height:3px; background:#ccc; border-radius:2px; cursor:pointer; position:relative; min-width:60px; }
-.voice-player .vp-fill { height:100%; background:#c23a10; border-radius:2px; }
+.voice-player .vp-fill { height:100%; background:#a07c1e; border-radius:2px; }
 .voice-player .vp-time { font-size:11px; color:#666; min-width:32px; text-align:right; }
 
-.wa-context-bar { background:#fff; border-top:1px solid #e0e0e0; padding:8px 12px; display:flex; align-items:center; gap:10px; border-left:4px solid #ff5a2e; flex-shrink:0; }
+.wa-context-bar { background:#fff; border-top:1px solid #e0e0e0; padding:8px 12px; display:flex; align-items:center; gap:10px; border-left:4px solid #d4af37; flex-shrink:0; }
 .wa-context-bar.editing { border-left-color:#f39c12; }
 .wa-context-info { flex:1; min-width:0; }
-.wa-context-title { font-size:11px; font-weight:700; color:#c23a10; margin-bottom:2px; }
+.wa-context-title { font-size:11px; font-weight:700; color:#a07c1e; margin-bottom:2px; }
 .wa-context-bar.editing .wa-context-title { color:#f39c12; }
 .wa-context-preview { font-size:12.5px; color:#666; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .wa-context-close { background:none; border:none; font-size:20px; color:#999; cursor:pointer; padding:2px 6px; flex-shrink:0; }
@@ -114,11 +113,11 @@ html, body { height:100%; overscroll-behavior:none; }
 @keyframes waPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
 
 .wa-input-wrap { flex:1 1 auto; min-width:0; background:#fff; border-radius:22px; display:flex; align-items:flex-end; padding:3px 8px; border:1px solid #ddd; }
-.wa-input-wrap:focus-within { border-color:#ff5a2e; }
+.wa-input-wrap:focus-within { border-color:#d4af37; }
 .wa-input-wrap textarea { flex:1; border:none; outline:none; resize:none; padding:8px 4px; font-size:15px; font-family:inherit; background:transparent; color:#1a1a1a; max-height:100px; line-height:1.4; min-width:0; }
 .wa-input-emoji { background:none; border:none; font-size:19px; color:#888; cursor:pointer; padding:4px; flex-shrink:0; }
 
-.wa-send-btn { background:#c23a10; color:#fff; border:none; border-radius:50%; width:42px; height:42px; font-size:17px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.wa-send-btn { background:#0f5132; color:#fff; border:none; border-radius:50%; width:42px; height:42px; font-size:17px; cursor:pointer; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
 .wa-send-btn:disabled { background:#aaa; cursor:not-allowed; }
 
 .wa-emoji-picker { position:fixed; bottom:70px; right:12px; background:#fff; border-radius:12px; box-shadow:0 6px 24px rgba(0,0,0,0.2); padding:10px; z-index:100; display:grid; grid-template-columns:repeat(6, 1fr); gap:2px; max-width:280px; max-height:220px; overflow-y:auto; }
@@ -138,9 +137,9 @@ html, body { height:100%; overscroll-behavior:none; }
 
 .wa-rec-bar { position:fixed; bottom:76px; left:50%; transform:translateX(-50%); background:#e74c3c; color:#fff; padding:10px 20px; border-radius:24px; font-size:13px; font-weight:600; display:flex; align-items:center; gap:10px; z-index:100; }
 .wa-rec-bar .dot { width:10px; height:10px; background:#fff; border-radius:50%; animation:waPulse 1s infinite; }
-.wa-up-bar { position:fixed; bottom:76px; left:50%; transform:translateX(-50%); background:#c23a10; color:#fff; padding:10px 16px; border-radius:24px; font-size:12px; font-weight:600; z-index:100; min-width:220px; max-width:90%; }
+.wa-up-bar { position:fixed; bottom:76px; left:50%; transform:translateX(-50%); background:#0e3b2c; color:#fff; padding:10px 16px; border-radius:24px; font-size:12px; font-weight:600; z-index:100; min-width:220px; max-width:90%; }
 .wa-up-track { height:5px; background:rgba(255,255,255,0.25); border-radius:4px; margin-top:6px; overflow:hidden; }
-.wa-up-fill { height:100%; background:#ff5a2e; border-radius:4px; transition:width 0.15s linear; }
+.wa-up-fill { height:100%; background:#e8c766; border-radius:4px; transition:width 0.15s linear; }
 
 .wa-toast { position:fixed; top:70px; right:16px; background:#333; color:#fff; padding:10px 18px; border-radius:24px; font-size:13px; font-weight:600; box-shadow:0 6px 20px rgba(0,0,0,0.3); z-index:9999; max-width:90%; }
 .wa-toast.error { background:#e74c3c; }
@@ -166,8 +165,8 @@ html, body { height:100%; overscroll-behavior:none; }
 `;
 
 const SUPPORT_FALLBACK = {
-  display_name: "Billy777 Customer Support",
-  avatar_url: avatarFor("billy777_support"),
+  display_name: "Cashout9 Customer Support",
+  avatar_url: avatarFor("cashout9_support"),
 };
 
 export default function ChatPage() {
@@ -672,7 +671,7 @@ export default function ChatPage() {
             <i className="fas fa-arrow-left" />
           </a>
           <div className="wa-avatar-wrap">
-            <img className="wa-avatar" src={support?.avatar_url || avatarFor("billy777_support")} alt={title} />
+            <img className="wa-avatar" src={support?.avatar_url || avatarFor("cashout9_support")} alt={title} />
           </div>
           <div className="wa-info">
             <div className="wa-name">{title}</div>
@@ -694,7 +693,6 @@ export default function ChatPage() {
           </div>
         </header>
 
-        <InstallApp variant="inline" />
         <NotifyPrompt enabled={!!me} name={support?.display_name || "Support"} />
 
         <main className="wa-main" ref={mainRef} onScroll={(e) => {

@@ -415,12 +415,12 @@ export function DropOverlay() {
     >
       <div
         style={{
-          border: "3px dashed #ff5a2e", borderRadius: 18, padding: "44px 56px",
+          border: "3px dashed #d4a537", borderRadius: 18, padding: "44px 56px",
           display: "flex", flexDirection: "column", alignItems: "center", gap: 10,
           background: "rgba(0,0,0,.45)", color: "#fff", textAlign: "center",
         }}
       >
-        <i className="fas fa-images" style={{ fontSize: 46, color: "#ff5a2e" }} />
+        <i className="fas fa-images" style={{ fontSize: 46, color: "#d4a537" }} />
         <div style={{ fontSize: 17, fontWeight: 700 }}>Drop images or videos to send</div>
         <div style={{ fontSize: 12.5, opacity: 0.75 }}>Preview opens before sending</div>
       </div>
