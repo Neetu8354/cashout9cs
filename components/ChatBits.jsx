@@ -50,7 +50,9 @@ export function MsgText({ text, preview }) {
           )}
         </span>
       )}
-      {p?.url && (
+      {p?.doc ? (
+        <DocMsg doc={p} />
+      ) : p?.url && (
         <a className="wa-lp" href={p.url} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
           {p.image ? <img className="wa-lp-img" src={p.image} alt="" /> : null}
           <span className="wa-lp-body">
@@ -205,6 +207,55 @@ export function StickerPicker({ onPick }) {
   );
 }
 
+/* ---------- document message (pdf/csv/etc — stored in link_preview) ---------- */
+export function fmtSize(n) {
+  n = Number(n) || 0;
+  if (n >= 1048576) return (n / 1048576).toFixed(1) + " MB";
+  if (n >= 1024) return Math.round(n / 1024) + " KB";
+  return n + " B";
+}
+
+export function docIcon(name, mime) {
+  const ext = (name || "").split(".").pop().toLowerCase();
+  if (ext === "pdf" || mime === "application/pdf") return "fa-file-pdf";
+  if (["csv", "xls", "xlsx"].includes(ext)) return "fa-file-excel";
+  if (["doc", "docx"].includes(ext)) return "fa-file-word";
+  if (["zip", "rar", "7z"].includes(ext)) return "fa-file-zipper";
+  if (["txt", "md", "log"].includes(ext)) return "fa-file-lines";
+  return "fa-file";
+}
+
+export function DocMsg({ doc }) {
+  if (!doc?.url) return null;
+  const ext = doc.name?.includes(".") ? doc.name.split(".").pop().toUpperCase() : "";
+  return (
+    <a
+      className="wa-doc"
+      href={doc.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      download={doc.name || true}
+      onClick={(e) => e.stopPropagation()}
+      style={{
+        display: "flex", alignItems: "center", gap: 10, marginTop: 4, padding: "8px 10px",
+        background: "rgba(0,0,0,0.06)", borderRadius: 8, textDecoration: "none", color: "inherit",
+        minWidth: 170, maxWidth: 260,
+      }}
+    >
+      <i className={`fas ${docIcon(doc.name, doc.mime)}`} style={{ fontSize: 26, color: "#a07c1e", flexShrink: 0 }} />
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: "block", fontSize: 13.5, fontWeight: 600, color: "#111", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+          {doc.name || "Document"}
+        </span>
+        <span style={{ display: "block", fontSize: 11, color: "#667781" }}>
+          {fmtSize(doc.size)}{ext ? ` · ${ext}` : ""}
+        </span>
+      </span>
+      <i className="fas fa-download" style={{ fontSize: 13, color: "#667781", flexShrink: 0 }} />
+    </a>
+  );
+}
+
 /* ---------- media composer (preview + caption) ---------- */
 export function MediaComposer({ kind, file, onSend, onCancel, sending }) {
   const [caption, setCaption] = useState("");
@@ -226,6 +277,14 @@ export function MediaComposer({ kind, file, onSend, onCancel, sending }) {
       <div onClick={(e) => e.stopPropagation()} style={{ maxWidth: "90vw", maxHeight: "60vh" }}>
         {kind === "video" ? (
           <video src={url} controls playsInline style={{ maxWidth: "100%", maxHeight: "55vh", borderRadius: 8 }} />
+        ) : kind === "doc" ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 12, background: "#111b21", borderRadius: 12, padding: "16px 18px", maxWidth: "90vw" }}>
+            <i className={`fas ${docIcon(file.name, file.type)}`} style={{ fontSize: 34, color: "#d4a537" }} />
+            <div style={{ minWidth: 0 }}>
+              <div style={{ color: "#fff", fontSize: 15, fontWeight: 600, wordBreak: "break-all" }}>{file.name}</div>
+              <div style={{ color: "#9aa8ad", fontSize: 12, marginTop: 3 }}>{fmtSize(file.size)}</div>
+            </div>
+          </div>
         ) : (
           <img src={url} alt="" style={{ maxWidth: "100%", maxHeight: "55vh", borderRadius: 8 }} />
         )}
@@ -333,21 +392,17 @@ export function ImageViewer({ src, caption, onClose }) {
 }
 
 /* ---------- drag & drop media (WhatsApp-style) ---------- */
-export const MEDIA_LIMITS = { image: 5 * 1024 * 1024, video: 50 * 1024 * 1024 };
+export const MEDIA_LIMITS = { image: 5 * 1024 * 1024, video: 200 * 1024 * 1024, doc: 20 * 1024 * 1024 };
 
-/* FileList -> { items: [{kind, file}], error } — skips non image/video files
-   and collects a ready-to-show error for oversize/wrong types */
+/* FileList -> { items: [{kind, file}], error } — image/video previews; anything
+   else (pdf, csv, …) goes as "doc". Errors only on oversize files. */
 export function splitMedia(files) {
   const items = [];
   const errors = [];
   for (const f of Array.from(files || [])) {
-    const kind = f.type?.startsWith("image/") ? "image" : f.type?.startsWith("video/") ? "video" : null;
-    if (!kind) {
-      errors.push(`${f.name || "File"} isn't an image or video`);
-      continue;
-    }
+    const kind = f.type?.startsWith("image/") ? "image" : f.type?.startsWith("video/") ? "video" : "doc";
     if (f.size > MEDIA_LIMITS[kind]) {
-      errors.push(`${f.name || "File"} is over ${kind === "image" ? "5" : "50"}MB`);
+      errors.push(`${f.name || "File"} is over ${kind === "image" ? "5" : kind === "video" ? "200" : "20"}MB`);
       continue;
     }
     items.push({ kind, file: f });
