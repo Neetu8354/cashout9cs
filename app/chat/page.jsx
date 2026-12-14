@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import InstallApp from "@/components/InstallApp";
 import NotifyPrompt from "@/components/NotifyPrompt";
 import VisitBeacon from "@/components/VisitBeacon";
 import { CALL_CSS, CallOverlay, useVoiceCall } from "@/components/CallUI";
@@ -738,6 +739,7 @@ export default function ChatPage() {
           </div>
         </header>
 
+        <InstallApp variant="inline" />
         <NotifyPrompt enabled={!!me} name={support?.display_name || "Support"} />
 
         <main className="wa-main" ref={mainRef} onScroll={(e) => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import InstallApp from "@/components/InstallApp";
 import { api, deviceId } from "@/lib/client";
 
 const CSS = `
@@ -53,6 +54,16 @@ const CSS = `
         .v-trust { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 18px; margin-top: 16px; color: #b9b9b9; font-size: 11.5px; }
         .v-trust span { display: inline-flex; align-items: center; gap: 6px; }
         .v-trust span::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: #e8c766; }
+        .v-install { width: 100%; max-width: 384px; }
+        .v-install .ia-card.inline {
+          background: #050505; color: #eee; border: 1px solid rgba(212,175,55,0.45); border-radius: 14px;
+          padding: 8px 10px; gap: 12px; box-shadow: none;
+        }
+        .v-install .ia-card.inline .ia-icon { width: 44px; height: 44px; border-radius: 10px; border: 1px solid rgba(212,175,55,0.35); }
+        .v-install .ia-card.inline .ia-txt strong { color: #e8c766; font-size: 13.5px; }
+        .v-install .ia-card.inline .ia-txt span { color: #b9b9b9; font-size: 11.5px; }
+        .v-install .ia-card.inline .ia-btn { border-radius: 10px; padding: 9px 14px; font-size: 13px; }
+        .v-install .ia-card.inline .ia-btn.done { background: rgba(212,175,55,0.15); color: #e8c766; }
 `;
 
 export default function VerifyPage() {
@@ -130,6 +141,9 @@ export default function VerifyPage() {
             <span>24/7 Support</span>
             <span>Instant reply</span>
           </div>
+        </div>
+        <div className="v-install">
+          <InstallApp variant="inline" />
         </div>
       </div>
     </>
